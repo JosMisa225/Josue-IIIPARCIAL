@@ -56,4 +56,10 @@ class ProductoController extends Controller
         return response()->json($producto, 200);
         
     }
+
+    public function destroy(int $id){
+        $producto = Producto::findOrFail($id);
+        $producto->delete();
+        return response()->noContent();
+    }
 }

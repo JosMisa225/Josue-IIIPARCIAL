@@ -21,9 +21,9 @@ class ProductoController extends Controller
 
     public function store(Request $request){
         $datos=$request->validate([
-            'codigo'=>['required', 'regex:/^[0-9]{20}$/', 'unique::producos,codigo'], 
+            'codigo'=>['required', 'regex:/^[0-9]{20}$/', 'unique:productos,codigo'], 
             'nombre' => ['required', 'string', 'max:100'], 
-            'precio' => ['required', 'decimal', 10,2],
+            'precio' => [],
             'stock' => ['required', 'integer'],
         ]);
 
@@ -35,6 +35,25 @@ class ProductoController extends Controller
         $producto-> save();
 
         return response()->json($producto, 201);
+        
+    }
+
+    public function update(Request $request, int $id){
+        $producto = Producto::findOrFail($id);
+        $datos=$request->validate([
+            'codigo'=>['required', 'regex:/^[0-9]{20}$/', Rule::unique('productos', 'codigo')->ignore($producto)], 
+            'nombre' => ['required', 'string', 'max:100'], 
+            'precio' => [],
+            'stock' => ['required', 'integer'],
+        ]);
+
+        $producto->codigo = $datos['codigo'];
+        $producto->nombre = $datos['nombre'];
+        $producto->precio = $datos['precio'];
+        $producto->stock = $datos['stock'];
+        $producto-> save();
+
+        return response()->json($producto, 200);
         
     }
 }
